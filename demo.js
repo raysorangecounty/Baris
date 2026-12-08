@@ -380,26 +380,61 @@
   }
 
   /* ---------- Queue ---------- */
+  const albums = [{"name": "After Hours (Deluxe)", "artist": "The Weeknd", "art": "Music116/v4/7d/e7/44/7de744cb-490f-9f29-3fc7-4afdd5253f49/20UMGIM21167.rgb.jpg", "songs": ["Alone Again", "Too Late", "Hardest To Love", "Scared To Live", "Snowchild"]}, {"name": "Starboy (Deluxe)", "artist": "The Weeknd", "art": "Music126/v4/b2/c0/1d/b2c01d38-2798-1bce-e6f3-8d0959ca51dd/23UMGIM22528.rgb.jpg", "songs": ["Starboy (feat. Daft Punk)", "Party Monster", "False Alarm", "Reminder", "Rockin’"]}, {"name": "IU 5th Album 'LILAC'", "artist": "IU", "art": "Music125/v4/35/9f/83/359f83b3-1423-3153-1641-98e948b7fc65/cover_-_EDAM_5_LILAC.jpg", "songs": ["Lilac", "Flu", "Coin", "Hi Spring Bye", "Celebrity"]}, {"name": "0.1 flaws and all.", "artist": "wave to earth", "art": "Music211/v4/71/b6/82/71b6820b-97a2-9968-c5a8-b659103030b1/5054197659843.jpg", "songs": ["bad", "sunny days", "peach eyes", "evening glow", "pink horizon"]}, {"name": "Love Yourself 結 'Answer'", "artist": "BTS", "art": "Music126/v4/ff/00/2c/ff002c29-6da9-1a26-16b3-282a73180366/192562871591_Cover.jpg", "songs": ["Euphoria", "Trivia 起 : Just Dance", "Serendipity (Full Length Edition)", "DNA", "Dimple"]}, {"name": "after the sun goes down", "artist": "Khalid", "art": "Music211/v4/d0/60/02/d060028d-d39c-2ea4-5af3-cc8b18fb14f8/196873591797.jpg", "songs": ["medicine", "in plain sight", "nah", "impulsive", "out of body"]}, {"name": "Do That Again", "artist": "Malcolm Todd", "art": "Music221/v4/c9/81/a8/c981a8ba-761e-b013-422a-23e2561cbaf6/196874412534.jpg", "songs": ["Jean Skirt", "Obsessica", "Free.99", "Breathe", "I Saw Your Face"]}];
   function queue(phone) {
     let list = ['Blinding Lights', 'Starboy', 'The Hills', "Can't Feel My Face", 'Save Your Tears'];
     let more = ['Die For You', 'I Feel It Coming', 'After Hours', 'Call Out My Name', 'Earned It'];
-    let now = 0;
-    phone.innerHTML = `<div class="screen"><div class="sheet"><h4>The Weeknd Setlist</h4>
-      <div class="seg" style="margin-bottom:6px"><button type="button" class="on">Queue</button><button type="button">Albums</button><button type="button">Setlists</button></div>
+    let now = 0, artist = 'The Weeknd', tab = 'Queue', photos = {};
+    const weeknd = { list: [...list], more: [...more] };
+    const thumb = (path, shape) => `https://is1-ssl.mzstatic.com/image/thumb/${path}/100x100${shape}.jpg`;
+    const art = Object.fromEntries(Object.entries(covers).map(([t, path]) => [t, thumb(path, 'bb')]));
+    albums.forEach(a => a.songs.forEach(t => art[t] ||= thumb(a.art, 'bb')));
+    phone.innerHTML = `<div class="screen"><div class="sheet"><h4></h4>
+      <div class="seg tabs" style="margin-bottom:6px"><button type="button" class="on">Queue</button><button type="button">Albums</button><button type="button">Setlists</button></div>
       <div class="songs"></div></div>
       <span class="try" style="top:132px;right:6px">Drag ≡ to reorder</span><span class="notch"></span></div>`;
     const box = $(phone, '.songs');
-    const row = (title, extra) => `<div class="row-s" data-t="${title.replace(/"/g, '&quot;')}"><img class="cover" alt="" loading="lazy" src="https://is1-ssl.mzstatic.com/image/thumb/${covers[title]}/100x100bb.jpg">
-      <button type="button" class="name">${title}<small>The Weeknd</small></button>${extra}</div>`;
+    const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const row = (title, extra) => `<div class="row-s" data-t="${esc(title)}"><img class="cover" alt="" loading="lazy" src="${art[title]}">
+      <button type="button" class="name">${esc(title)}<small>${artist}</small></button>${extra}</div>`;
+    const pick = (i, image, title, note) => `<div class="row-s"><img class="cover" alt="" loading="lazy" src="${image}">
+      <button type="button" class="name" data-pick="${i}">${esc(title)}<small>${esc(note)}</small></button><span class="note">›</span></div>`;
+    // One set list per artist: The Weeknd's own, then the first album songs of the others.
+    const sets = [{ artist: 'The Weeknd', ...weeknd },
+      ...albums.filter(a => a.artist !== 'The Weeknd').map(a => ({ artist: a.artist, list: a.songs, more: [] }))];
     const draw = () => {
-      box.innerHTML = `<h5>Playing in this order</h5><div class="mine">${list.map((t, i) => row(t,
-        `<span class="note">${i === now ? 'Now' : i === now + 1 ? 'Next' : ''}</span>
-         <button type="button" class="x" aria-label="Remove ${t}">✕</button>
-         <button type="button" class="grab" aria-label="Move ${t}. Use arrow keys.">≡</button>`)).join('')}</div>
-        <p class="hint">Drag the lines on the right to arrange.</p>
-        ${more.length ? `<h5>Popular by The Weeknd</h5>${more.map(t => row(t, `<button type="button" class="add" aria-label="Add ${t}">⊕</button>`)).join('')}` : ''}`;
+      $(phone, 'h4').textContent = `${artist} Setlist`;
+      phone.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.textContent === tab));
+      $(phone, '.try').hidden = tab !== 'Queue';
+      if (tab === 'Albums') {
+        box.innerHTML = `<h5>Tap an album to queue it</h5>${albums.map((a, i) => pick(i, thumb(a.art, 'bb'), a.name, a.artist)).join('')}`;
+      } else if (tab === 'Setlists') {
+        box.innerHTML = `<h5>Tap an artist</h5>${sets.map((x, i) => pick(i, photos[x.artist] ? thumb(photos[x.artist], 'cc') : art[x.list[0]], `${x.artist} Setlist`, `${x.list.length} songs`)).join('')}`;
+      } else {
+        box.innerHTML = `<h5>Playing in this order</h5><div class="mine">${list.map((t, i) => row(t,
+          `<span class="note">${i === now ? 'Now' : i === now + 1 ? 'Next' : ''}</span>
+           <button type="button" class="x" aria-label="Remove ${esc(t)}">✕</button>
+           <button type="button" class="grab" aria-label="Move ${esc(t)}. Use arrow keys.">≡</button>`)).join('')}</div>
+          <p class="hint">Drag the lines on the right to arrange.</p>
+          ${more.length ? `<h5>Popular by ${artist}</h5>${more.map(t => row(t, `<button type="button" class="add" aria-label="Add ${esc(t)}">⊕</button>`)).join('')}` : ''}`;
+      }
     };
     draw();
+    fetch('concerts.json').then(r => r.json()).then(all => { all.forEach(c => photos[c.artist] = c.photo); draw(); }).catch(() => {});
+    phone.querySelectorAll('.tabs button').forEach(b => on(b, 'click', () => { tab = b.textContent; box.scrollTop = 0; draw(); }));
+    on(box, 'click', e => {
+      const b = e.target.closest('[data-pick]');
+      if (!b) return;
+      const chosen = (tab === 'Albums' ? albums : sets)[b.dataset.pick];
+      artist = chosen.artist;
+      list = [...(chosen.songs || chosen.list)];
+      more = [...(chosen.more || [])];
+      now = 0;
+      tab = 'Queue';
+      box.scrollTop = 0;
+      draw();
+      e.stopImmediatePropagation();
+    });
     const reorder = titles => {
       const playing = list[now];
       list = titles;
