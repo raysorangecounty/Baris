@@ -4,15 +4,15 @@
 //   text  : main line
 //   roman : sub-line shown underneath (optional)
 window.BARIS_LYRICS = [
-  { at: -3,   text: 'The house lights are fading low' },
-  { at: -2,   text: 'You find your place beside the stage' },
-  { at: -1,   text: 'The crowd is holding up their phones' },
-  { at: 0,    text: 'So here we go, the night is ours' },
-  { at: 3.5,  text: 'Every word is right here with you' },
-  { at: 8,    text: '今晚一齊唱', roman: 'gam maan jat cai coeng' },
-  { at: 14.5, text: '舉起你隻手', roman: 'geoi hei nei zek sau' },
-  { at: 21,   text: '呢一刻唔好走', roman: 'ni jat hak m hou zau' },
-  { at: 26.5, text: '聽日再見面', roman: 'ting jat zoi gin min' }
+  { at: -3,   text: 'And only God would separate us' },
+  { at: -2,   text: 'Any time it felt this good, it ends in tragic song' },
+  { at: -1,   text: 'Im so used to weathering changes' },
+  { at: 0,    text: 'So if you ever change your minds' },
+  { at: 3.5,  text: 'Im waiting in Kuala Lumpur' },
+  { at: 8,    text: '那次季候風 吹得那樣空', roman: 'Ze ci gwai hau fung ceoi dak gaak ngoi hung (Oh yeah)' },
+  { at: 14.5, text: '彷彿世上一切 也將消失所蹤', roman: 'Fong fat sai soeng jat cai ji ging siu sat so zung' },
+  { at: 21,   text: '你似季候風 抵擋計劃全也無用 (oh, ooh, oh)', roman: 'Nei ci gwai hau fung dai dong gai waak cyun jaa mou jung (Oh)' },
+  { at: 26.5, text: '然後是場空 加上不死的心痛', roman: 'Jin hau si coeng hung gaa soeng bat sei dik sam tung' }
 ];
 // Length of Apple's preview clip, in seconds.
 window.BARIS_LENGTH = 30;
