@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baris · Sing every line</title>
+<meta name="description" content="A free concert lyric app: offline setlists, synced lyrics, recording with lyrics on screen, and replay.">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0a09;--ink:#f5f0e6;--dim:#97908a;--gold:#d6b986;--card:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+  h1,h2{letter-spacing:-.045em;line-height:.98;font-weight:900}
+  h2{font-size:clamp(40px,7vw,84px);margin-bottom:20px}
+  .lead{color:var(--dim);font-size:clamp(17px,2vw,21px);max-width:560px}
+  section{padding:clamp(90px,13vw,170px) 0;position:relative}
+
+  .glow{position:fixed;width:70vmax;height:70vmax;border-radius:50%;pointer-events:none;z-index:-1;
+    background:radial-gradient(circle,rgba(214,185,134,.22),transparent 62%);left:var(--mx,50%);top:var(--my,10%);
+    transform:translate(-50%,-50%);transition:left .8s cubic-bezier(.2,.8,.2,1),top .8s cubic-bezier(.2,.8,.2,1)}
+
+  nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:22px;align-items:center;
+    padding:9px 10px 9px 14px;border:1px solid var(--edge);border-radius:99px;background:rgba(18,16,13,.62);
+    backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);white-space:nowrap}
+  nav img{width:30px;height:30px;border-radius:8px}
+  nav .brand{display:flex;gap:9px;align-items:center;font-weight:900}
+  nav a.link{color:var(--dim);font-size:14px;transition:color .2s}
+  nav a.link:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:99px;font-weight:700;border:1px solid var(--edge);
+    background:var(--card);transition:transform .25s,box-shadow .25s}
+  .btn:hover{transform:translateY(-3px)}
+  .btn.main{background:var(--gold);color:#17120a;border-color:transparent;box-shadow:0 10px 36px rgba(214,185,134,.22)}
+  nav .btn{padding:7px 16px;font-size:14px}
+
+  header{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 20px 60px}
+  .bars{display:grid;gap:12px;width:min(210px,50vw);margin-bottom:44px}
+  .bars i{height:30px;border-radius:99px;background:#1a1815;border:1px solid var(--edge);animation:beat 2.4s ease-in-out infinite}
+  .bars i:nth-child(2){animation-delay:.8s}.bars i:nth-child(3){animation-delay:1.6s}
+  @keyframes beat{0%,33%,100%{background:#1a1815;box-shadow:none}12%{background:#8d744a;box-shadow:0 0 30px rgba(214,185,134,.55),inset 0 0 14px #f5e6c4}}
+  h1{font-size:clamp(58px,13vw,168px)}
+  h1 .serif{color:var(--gold);text-shadow:0 0 60px rgba(214,185,134,.6)}
+  header .lead{margin:26px auto 38px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .small{font-size:13px;color:var(--dim);margin-top:18px}
+
+  /* Lyrics that light up as you scroll */
+  .sing p{font-size:clamp(30px,5.4vw,64px);font-weight:900;letter-spacing:-.035em;line-height:1.18;max-width:900px}
+  .sing span{color:rgba(255,255,255,.13);transition:color .25s,text-shadow .25s}
+  .sing span.on{color:var(--ink)}
+  .sing span.now{color:var(--gold);text-shadow:0 0 30px rgba(214,185,134,.8)}
+
+  .show{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .show.flip .phones{order:-1}
+  .phones{display:flex;justify-content:center;perspective:1200px}
+  .phone{width:min(290px,76vw);aspect-ratio:9/19.5;border-radius:46px;border:8px solid #1a1815;background:#000;overflow:hidden;
+    box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 1px var(--edge),0 0 90px rgba(214,185,134,.18);transform:rotateY(var(--tilt,-10deg)) rotateX(3deg);
+    transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .phone:hover{--tilt:0deg}
+  .phone img{width:100%;height:100%;object-fit:cover;display:block}
+  ul.ticks{list-style:none;margin-top:28px;display:grid;gap:12px}
+  ul.ticks li{display:flex;gap:12px}
+  ul.ticks li::before{content:"";flex:0 0 18px;height:7px;margin-top:10px;border-radius:9px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:46px}
+  .card{grid-column:span 2;padding:30px;border-radius:28px;background:var(--card);border:1px solid var(--edge);position:relative;overflow:hidden}
+  .card.wide{grid-column:span 3}
+  .card::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;
+    background:radial-gradient(280px circle at var(--x) var(--y),rgba(214,185,134,.18),transparent 70%)}
+  .card:hover::after{opacity:1}
+  .card h3{font-size:22px;letter-spacing:-.02em;margin-bottom:8px}
+  .card p{color:var(--dim)}
+  .vinyl{width:130px;height:130px;border-radius:50%;margin-bottom:22px;animation:spin 6s linear infinite;
+    background:radial-gradient(circle,#0b0a09 0 5%,var(--gold) 6% 27%,transparent 28%),repeating-radial-gradient(circle,#1c1a17 0 2px,#0f0e0c 3px 5px)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}
+  .steps .card{grid-column:auto}
+  ol{padding-left:20px;color:var(--dim);margin:14px 0 26px;display:grid;gap:8px}
+
+  /* Coffee: a printed ivory card on black */
+  .coffee{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .coffee h2{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.02em;font-size:clamp(46px,7vw,88px)}
+  .coffee .lead{margin:0 auto}
+  .kicker{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  .plate{width:min(380px,100%);margin:56px 0 34px;background:linear-gradient(160deg,#fbf8f1,#efe8da);color:#1b1710;
+    border-radius:6px;padding:12px;box-shadow:0 50px 100px rgba(0,0,0,.65),0 0 80px rgba(214,185,134,.12)}
+  .plate>div{border:1px solid rgba(120,94,48,.45);padding:36px 34px 30px;outline:1px solid rgba(120,94,48,.2);outline-offset:4px;margin:4px}
+  .plate .title{font-family:'Instrument Serif',serif;font-size:34px;line-height:1.1}
+  .plate .rule{width:44px;height:1px;background:#9a7b45;margin:16px auto 24px}
+  .plate img{width:100%;display:block;mix-blend-mode:multiply;filter:grayscale(1) contrast(3);image-rendering:pixelated}
+  .plate small{display:block;margin-top:22px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7a6a4c}
+  .btn.line{border-color:rgba(214,185,134,.5);background:transparent;color:var(--gold)}
+
+  footer{border-top:1px solid var(--edge);padding:60px 0 50px;text-align:center;color:var(--dim)}
+  footer .made{font-size:clamp(30px,6vw,60px);color:var(--ink);margin-bottom:10px}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:820px){
+    .show,.steps{grid-template-columns:1fr}
+    .show.flip .phones{order:0}
+    .card,.card.wide{grid-column:span 6}
+    nav a.link{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<nav aria-label="Main">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="">Baris</a>
+  <a class="link" href="#features">Features</a>
+  <a class="link" href="#coffee">Support</a>
+  <a class="btn main" href="#download">Download</a>
+</nav>
+
+<header id="top">
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1>Sing every<br><span class="serif">line.</span></h1>
+  <p class="lead">Baris keeps your concert's lyrics on your phone, in time with the band, even with no signal. Free.</p>
+  <div class="row">
+    <a class="btn main" href="#download">Download free</a>
+    <a class="btn" href="#features">See what it does</a>
+  </div>
+  <p class="small">For iPhone and Android</p>
+</header>
+
+<main>
+<section class="sing">
+  <div class="wrap">
+    <p id="sing">Baris is the Malay word for a line. Save the setlist at home. Press play when the band starts. Tap any line to catch up. Record the night with the words right there. Watch it back and sing it all again.</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap show reveal">
+    <div>
+      <h2>Lyrics that <span class="serif">move</span></h2>
+      <p class="lead">Large, glowing lines that fill as they are sung, over a living wash of the album art.</p>
+      <ul class="ticks">
+        <li>Tap a line to jump there</li>
+        <li>Paste an Apple Music or Spotify playlist link</li>
+        <li>Everything saved for offline use</li>
+        <li>Romanization and English meaning, if you want them</li>
+      </ul>
+    </div>
+    <div class="phones"><div class="phone"><img src="assets/concert.png" alt="Baris concert screen with a highlighted lyric line" loading="lazy"></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap show flip reveal">
+    <div>
+      <h2>The setlist <span class="serif">leads</span></h2>
+      <p class="lead">Songs load in order and wait for you. When the band goes off script, tap the title and pick another.</p>
+      <ul class="ticks">
+        <li>See what is now, next and already played</li>
+        <li>Keep backup songs for surprises</li>
+        <li>See which songs have synced lyrics before you leave home</li>
+      </ul>
+    </div>
+    <div class="phones"><div class="phone" style="--tilt:10deg"><img src="assets/detail.png" alt="A saved setlist in Baris" loading="lazy"></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <h2>Built for <span class="serif">the night</span></h2>
+    <div class="grid">
+      <article class="card wide"><h3>Record with lyrics on screen</h3><p>Up to 4K60 where your phone supports it. Move, resize or hide the words. They never appear in the saved video.</p></article>
+      <article class="card wide"><h3>Float over your camera</h3><p>Prefer your own camera app? A small lyric window stays on top while you record.</p></article>
+      <article class="card"><h3>Replay in sync</h3><p>Videos recorded in Baris already know where the song was. For others, tap the line you hear.</p></article>
+      <article class="card"><h3>Dynamic Island</h3><p>On iPhone, the current line stays in the island and on the Lock Screen.</p></article>
+      <article class="card"><div class="vinyl" aria-hidden="true"></div><h3>Widgets</h3><p>Your next setlist, or a record with the lyrics, on the iPhone Home Screen.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="shows">
+  <div class="wrap reveal">
+    <h2>Pick your <span class="serif">show</span></h2>
+    <p class="lead">Upcoming Kuala Lumpur concerts are built into the app. Tap one to download its tour set list before you go.</p>
+    <div class="grid">
+      <article class="card wide" data-night="2026-12-09"><h3>Malcolm Todd</h3><p>9 December · Zepp Kuala Lumpur</p></article>
+      <article class="card wide" data-night="2026-12-09"><h3>Khalid</h3><p>9 December · Idea Live Arena</p></article>
+      <article class="card wide" data-night="2026-12-09"><h3>Limp Bizkit</h3><p>9 December · National Hockey Stadium</p></article>
+      <article class="card wide" data-night="2026-12-13"><h3>BTS</h3><p>12 and 13 December · TM Stadium Nasional</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap reveal">
+    <h2>Get <span class="serif">Baris</span></h2>
+    <p class="lead">No account, no ads, no price. Install it yourself in a few minutes.</p>
+    <div class="steps">
+      <article class="card">
+        <h3>iPhone (iOS 18 or later)</h3>
+        <ol>
+          <li>Set up <a href="https://sidestore.io" style="color:var(--gold)">SideStore</a>.</li>
+          <li>Download the IPA below.</li>
+          <li>In SideStore, open My Apps, tap +, and choose it. Keep app extensions.</li>
+        </ol>
+        <a class="btn main" href="downloads/Baris.ipa" download>Download IPA</a>
+      </article>
+      <article class="card">
+        <h3>Android (10 or later)</h3>
+        <ol>
+          <li>Download the APK below.</li>
+          <li>Open it and allow installing from your browser.</li>
+          <li>Install, then open Baris.</li>
+        </ol>
+        <a class="btn main" href="downloads/Baris.apk" download>Download APK</a>
+        <p class="small">The Android app has the core features. Island and widgets are iPhone only.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="coffee">
+  <div class="wrap coffee reveal">
+    <p class="kicker">With gratitude</p>
+    <h2>Buy me a coffee</h2>
+    <p class="lead">Baris is free and stays free. If it saved a chorus for you, a coffee is a lovely way to say thanks.</p>
+    <div class="plate"><div>
+      <p class="title">One coffee,<br><em>warmly received.</em></p>
+      <div class="rule"></div>
+      <img src="assets/qr.png" alt="DuitNow QR code to send Harris a coffee">
+      <small>DuitNow · any Malaysian bank or eWallet</small>
+    </div></div>
+    <a class="btn line" href="assets/qr.png" download="Harris-coffee-QR.png">Save the QR</a>
+    <p class="small">On your phone, save it, then open it from your banking app or eWallet scanner.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="made">Made by <span class="serif">Harris Danish</span></p>
+    <p>Baris · lyrics from LRCLIB · not affiliated with Apple, Spotify or any artist</p>
+  </div>
+</footer>
+
+<script>
+  // Hide shows that are over.
+  document.querySelectorAll('[data-night]').forEach(el => { if (new Date(el.dataset.night + 'T23:59:59+08:00') < new Date()) el.remove(); });
+
+  const root = document.documentElement.style;
+  addEventListener('pointermove', e => { root.setProperty('--mx', e.clientX + 'px'); root.setProperty('--my', e.clientY + 'px'); });
+
+  const sing = document.getElementById('sing');
+  sing.innerHTML = sing.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+  const words = [...sing.children];
+  const light = () => {
+    const box = sing.getBoundingClientRect();
+    const done = Math.min(1, Math.max(0, (innerHeight * .82 - box.top) / (box.height + innerHeight * .25)));
+    const at = Math.round(done * words.length);
+    words.forEach((w, i) => w.className = i === at - 1 && done < 1 ? 'now' : i < at ? 'on' : '');
+  };
+  addEventListener('scroll', light, { passive: true });
+  light();
+
+  const seen = new IntersectionObserver(list => list.forEach(x => x.isIntersecting && x.target.classList.add('in')), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => seen.observe(el));
+
+  document.querySelectorAll('.card').forEach(card => card.addEventListener('pointermove', e => {
+    const box = card.getBoundingClientRect();
+    card.style.setProperty('--x', e.clientX - box.left + 'px');
+    card.style.setProperty('--y', e.clientY - box.top + 'px');
+  }));
+</script>
+</body>
+</html>
