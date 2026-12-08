@@ -119,7 +119,7 @@
   #showlist .card{display:flex;align-items:center;gap:16px}
   #showlist img{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none;opacity:.8;filter:saturate(.7);background:var(--card)}
 </style>
-<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="demo.css?v=2">
 </head>
 <body>
 
@@ -281,7 +281,7 @@
   </div>
 </footer>
 
-<script src="demo.js" defer></script>
+<script src="demo.js?v=2" defer></script>
 <script>
   // Upcoming shows, from the same list the app reads.
   fetch('concerts.json').then(r => r.json()).then(list => {
