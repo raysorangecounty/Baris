@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baris · Sing every line</title>
-<meta name="description" content="A free concert lyric app: offline setlists, synced lyrics, recording with lyrics on screen, and replay.">
+<title>Baris · Film the show, sing every line</title>
+<meta name="description" content="Film the concert and sing every line. A free app that shows synced lyrics while you record.">
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -67,6 +67,13 @@
   ul.ticks li{display:flex;gap:12px}
   ul.ticks li::before{content:"";flex:0 0 18px;height:7px;margin-top:10px;border-radius:9px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
 
+  .cam{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 14px 20px;
+    background:radial-gradient(120% 55% at 50% 8%,rgba(214,185,134,.55),transparent 60%),radial-gradient(70% 40% at 20% 40%,rgba(150,60,90,.5),transparent),linear-gradient(#17110d,#050403)}
+  .cam .isle{background:#000;border-radius:99px;padding:7px 14px;font-size:11px;font-weight:700}
+  .cam .words{align-self:stretch;font-weight:900;font-size:21px;line-height:1.2;display:grid;gap:14px}
+  .cam .words p{color:rgba(255,255,255,.4);text-shadow:0 1px 5px #000}
+  .cam .words p.now{color:#fff7e9}
+  .cam .shutter{width:56px;height:56px;border-radius:50%;background:var(--gold);border:4px solid #000;box-shadow:0 0 0 3px #fff}
   .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:46px}
   .card{grid-column:span 2;padding:30px;border-radius:28px;background:var(--card);border:1px solid var(--edge);position:relative;overflow:hidden}
   .card.wide{grid-column:span 3}
@@ -120,6 +127,7 @@
 
 <nav aria-label="Main">
   <a class="brand" href="#top"><img src="assets/icon.png" alt="">Baris</a>
+  <a class="link" href="#record">Record</a>
   <a class="link" href="#features">Features</a>
   <a class="link" href="#coffee">Support</a>
   <a class="btn main" href="#download">Download</a>
@@ -127,11 +135,11 @@
 
 <header id="top">
   <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
-  <h1>Sing every<br><span class="serif">line.</span></h1>
-  <p class="lead">Baris keeps your concert's lyrics on your phone, in time with the band, even with no signal. Free.</p>
+  <h1>Film it.<br><span class="serif">Sing it.</span></h1>
+  <p class="lead">Record the concert and read the lyrics on the same screen. Offline, in time with the band, and free.</p>
   <div class="row">
     <a class="btn main" href="#download">Download free</a>
-    <a class="btn" href="#features">See what it does</a>
+    <a class="btn" href="#record">See what it does</a>
   </div>
   <p class="small">For iPhone and Android</p>
 </header>
@@ -139,18 +147,43 @@
 <main>
 <section class="sing">
   <div class="wrap">
-    <p id="sing">Baris is the Malay word for a line. Save the setlist at home. Press play when the band starts. Tap any line to catch up. Record the night with the words right there. Watch it back and sing it all again.</p>
+    <p id="sing">Baris is the Malay word for a line. Save the setlist at home. At the show, open the camera. The words are right there while you film. Tap any line to catch up. Watch it back and sing it all again.</p>
+  </div>
+</section>
+
+<section id="record">
+  <div class="wrap show reveal">
+    <div>
+      <h2>Record <span class="serif">and</span> read</h2>
+      <p class="lead">One screen for the whole night. The camera runs, the lyrics glow over it, and the saved video stays clean.</p>
+      <ul class="ticks">
+        <li>Up to 4K60 where your phone supports it</li>
+        <li>Take a photo without stopping the video</li>
+        <li>Tap to focus, drag for exposure, hold to lock</li>
+        <li>Flip cameras mid-song (saved as a second clip)</li>
+        <li>Mono, stereo or spatial sound where your phone offers it</li>
+      </ul>
+    </div>
+    <div class="phones"><div class="phone" style="--tilt:10deg">
+      <div class="cam" role="img" aria-label="Illustration of the Baris camera with lyrics over the stage">
+        <span class="isle">Hold the moment while it lasts</span>
+        <div class="words"><p>We were dancing on the avenue</p><p class="now">Every window shining</p><p>Hold the moment while it lasts</p></div>
+        <span class="shutter"></span>
+      </div>
+    </div></div>
   </div>
 </section>
 
 <section id="features">
-  <div class="wrap show reveal">
+  <div class="wrap show flip reveal">
     <div>
       <h2>Lyrics that <span class="serif">move</span></h2>
       <p class="lead">Large, glowing lines that fill as they are sung, over a living wash of the album art.</p>
       <ul class="ticks">
         <li>Tap a line to jump there</li>
         <li>Paste an Apple Music or Spotify playlist link</li>
+        <li>Press play and the song starts in Apple Music, lyrics in step</li>
+        <li>Search any song or album and save your favorites</li>
         <li>Everything saved for offline use</li>
         <li>Romanization and English meaning, if you want them</li>
       </ul>
@@ -160,12 +193,13 @@
 </section>
 
 <section>
-  <div class="wrap show flip reveal">
+  <div class="wrap show reveal">
     <div>
       <h2>The setlist <span class="serif">leads</span></h2>
       <p class="lead">Songs load in order and wait for you. When the band goes off script, tap the title and pick another.</p>
       <ul class="ticks">
         <li>See what is now, next and already played</li>
+        <li>Drag songs into your own order</li>
         <li>Keep backup songs for surprises</li>
         <li>See which songs have synced lyrics before you leave home</li>
       </ul>
@@ -178,7 +212,7 @@
   <div class="wrap reveal">
     <h2>Built for <span class="serif">the night</span></h2>
     <div class="grid">
-      <article class="card wide"><h3>Record with lyrics on screen</h3><p>Up to 4K60 where your phone supports it. Move, resize or hide the words. They never appear in the saved video.</p></article>
+      <article class="card wide"><h3>Works with no signal</h3><p>Download the set at home. Packed venues cannot stop it.</p></article>
       <article class="card wide"><h3>Float over your camera</h3><p>Prefer your own camera app? A small lyric window stays on top while you record.</p></article>
       <article class="card"><h3>Replay in sync</h3><p>Videos recorded in Baris already know where the song was. For others, tap the line you hear.</p></article>
       <article class="card"><h3>Dynamic Island</h3><p>On iPhone, the current line stays in the island and on the Lock Screen.</p></article>
@@ -190,7 +224,7 @@
 <section id="shows">
   <div class="wrap reveal">
     <h2>Pick your <span class="serif">show</span></h2>
-    <p class="lead">Upcoming Kuala Lumpur concerts are built into the app. Tap one to download its tour set list before you go.</p>
+    <p class="lead">Upcoming Kuala Lumpur concerts show up in the app by themselves. Tap one to download its tour set list before you go.</p>
     <div class="grid" id="showlist">
     </div>
   </div>
@@ -218,7 +252,7 @@
           <li>Install, then open Baris.</li>
         </ol>
         <a class="btn main" href="downloads/Baris.apk" download>Download APK</a>
-        <p class="small">The Android app has the core features. Island and widgets are iPhone only.</p>
+        <p class="small">The Android app has the core features only. Newer camera, queue and music features are iPhone only for now.</p>
       </article>
     </div>
   </div>
