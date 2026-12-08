@@ -44,6 +44,12 @@
   const on = (el, type, fn) => el.addEventListener(type, fn);
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+  // Apple's own 30 second preview of "Hong Kong". The first track's play buttons start it.
+  const tune = new Audio();
+  tune.preload = 'none';
+  tune.src = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/25/bc/8f/25bc8fa6-d5ce-1bb3-b0dc-6d756c8e0167/mzaf_11986309454262643541.plus.aac.p.m4a';
+  const sounding = state => state.song ? state.playing : !tune.paused;
+
   // One lyric clock per phone. It only runs while the phone is on screen.
   function player(phone, draw) {
     const state = { at: 6.5, playing: !calm, song: 0, seen: false };
@@ -57,14 +63,29 @@
       }
       requestAnimationFrame(tick);
     };
-    new IntersectionObserver(([e]) => state.seen = e.isIntersecting).observe(phone);
+    new IntersectionObserver(([e]) => {
+      state.seen = e.isIntersecting;
+      if (!e.isIntersecting && tune.owner === phone) tune.pause();
+    }).observe(phone);
+    ['play', 'pause'].forEach(type => tune.addEventListener(type, () => draw(state)));
     requestAnimationFrame(tick);
     return {
       state,
-      toggle() { state.playing = !state.playing; draw(state); },
+      toggle() {
+        if (state.song) state.playing = !state.playing;
+        else if (tune.paused) {
+          tune.owner = phone;
+          state.playing = true;
+          tune.play().catch(() => {});
+        } else {
+          state.playing = false;
+          tune.pause();
+        }
+        draw(state);
+      },
       jump(i) { state.at = i * LINE + .01; state.playing = true; draw(state); },
       seek(s) { state.at = Math.max(0, Math.min(LENGTH - .01, s)); draw(state); },
-      skip(d) { state.song = (state.song + d + tracks.length) % tracks.length; state.at = 0; draw(state); },
+      skip(d) { tune.pause(); state.song = (state.song + d + tracks.length) % tracks.length; state.at = 0; draw(state); },
       draw() { draw(state); }
     };
   }
@@ -183,9 +204,9 @@
       $(isle, 'q').textContent = lines[(index + 1) % lines.length][0];
       $(isle, '.meter i').style.width = state.at / LENGTH * 100 + '%';
       phone.querySelectorAll('.t').forEach(el => el.textContent = tracks[state.song]);
-      if (shownPlaying !== state.playing) {
-        shownPlaying = state.playing;
-        phone.querySelectorAll('.pp').forEach(b => b.innerHTML = ico(state.playing ? 'pause' : 'play'));
+      if (shownPlaying !== sounding(state)) {
+        shownPlaying = sounding(state);
+        phone.querySelectorAll('.pp').forEach(b => b.innerHTML = ico(shownPlaying ? 'pause' : 'play'));
       }
     });
     p.draw();
@@ -326,6 +347,9 @@
       <span class="try" style="top:250px;right:12px">Tap any line</span>
       <span class="notch"></span></div>`;
     const screen = $(phone, '.screen'), bar = $(phone, '.scrub');
+    phone.parentElement.insertAdjacentHTML('afterend', `<a class="apple" target="_blank" rel="noopener"
+      href="https://music.apple.com/my/album/hong-kong-feat-%E7%8E%8B%E8%8F%B2%E5%AD%A3%E5%80%99%E9%A2%A8/6829122413?i=6829122414">
+      Press play for a preview of “Hong Kong” by The Weeknd, from Apple. Listen in full ↗</a>`);
     let shownPlaying;
     const p = player(phone, state => {
       paintLines(screen, state);
@@ -335,9 +359,9 @@
       $(phone, '.left').textContent = '-' + clock(LENGTH - state.at);
       $(phone, '.t').textContent = tracks[state.song];
       $(phone, '.upnext').textContent = `Up next: ${tracks[(state.song + 1) % tracks.length]}  ⌃`;
-      if (shownPlaying !== state.playing) {
-        shownPlaying = state.playing;
-        $(phone, '.pp').innerHTML = ico(state.playing ? 'pause' : 'play');
+      if (shownPlaying !== sounding(state)) {
+        shownPlaying = sounding(state);
+        $(phone, '.pp').innerHTML = ico(shownPlaying ? 'pause' : 'play');
       }
     });
     p.draw();

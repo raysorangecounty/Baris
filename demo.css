@@ -147,3 +147,5 @@ header{position:relative}
 .words li.on{filter:drop-shadow(0 1px 4px #000)}
 
 .phone.live img.cover{width:36px;height:36px;object-fit:cover}
+
+.apple{display:block;grid-column:1/-1;justify-self:center;max-width:300px;margin:16px auto 0;text-align:center;font-size:13px;color:var(--gold);text-decoration:underline}
