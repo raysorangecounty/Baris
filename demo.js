@@ -54,8 +54,8 @@
   });
 
   // One lyric clock per phone. It only runs while the phone is on screen.
-  function player(phone, draw) {
-    const state = { at: 6.5, playing: !calm, song: 0, seen: false };
+  function player(phone, draw, start = { at: 6.5, playing: !calm }) {
+    const state = { ...start, song: 0, seen: false };
     let last = 0;
     const tick = now => {
       const dt = last ? Math.min((now - last) / 1000, .1) : 0;
@@ -391,7 +391,7 @@
         shownPlaying = sounding(state);
         $(phone, '.pp').innerHTML = ico(shownPlaying ? 'pause' : 'play');
       }
-    });
+    }, { at: 0, playing: false });
     p.draw();
     scrollable($(screen, '.list'));
     screen.querySelectorAll('.list li button').forEach((b, i) => on(b, 'click', () => { follow($(screen, '.list')); p.jump(i); tried($(phone, '.try')); }));

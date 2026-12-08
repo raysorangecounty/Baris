@@ -1,19 +1,18 @@
-// Words for the demo phones. All original, written for this website; not any released song's lyrics.
-//   at    : seconds into the audio when the line lights up (keep in rising order)
+// Placeholder lines for the demo phones. All original, written for this website.
+//   at    : seconds into playback when the line lights up (keep in rising order).
+//           Negative lines sit above the start, so the phone opens with line 4 lit.
 //   text  : main line
-//   roman : romanization shown underneath (leave out for English lines)
+//   roman : sub-line shown underneath (optional)
 window.BARIS_LYRICS = [
-  // English
-  { at: 0,  text: 'And I know God would separate us' },
-  { at: 4,  text: 'Any time it felt this good, it ends in tragic song' },
-  { at: 9,  text: 'Im so used to weatheri changes' },
-  { at: 14, text: 'So if you ever change your mind' },
-  { at: 18, text: "I'm waitin' in Kuala Lumpur" },
-  // Cantonese
-  { at: 22, text: '霓虹燈照住你個名', roman: 'Ze ci gwai hau fung ceoi dak gaak ngoi hung (Oh yeah)' },
-  { at: 24, text: '我哋喺街頭跳舞', roman: 'Fong fat sai soeng jat cai ji ging siu sat so zung' },
-  { at: 26, text: '維港嘅風吹過嚟', roman: 'Nei ci gwai hau fung dai dong gai waak cyun jaa mou jung (Oh)' },
-  { at: 28, text: '陪我行到天光', roman: 'Jin hau si coeng hung gaa soeng bat sei dik sam tung' }
+  { at: -3,   text: 'The house lights are fading low' },
+  { at: -2,   text: 'You find your place beside the stage' },
+  { at: -1,   text: 'The crowd is holding up their phones' },
+  { at: 0,    text: 'So here we go, the night is ours' },
+  { at: 3.5,  text: 'Every word is right here with you' },
+  { at: 8,    text: '今晚一齊唱', roman: 'gam maan jat cai coeng' },
+  { at: 14.5, text: '舉起你隻手', roman: 'geoi hei nei zek sau' },
+  { at: 21,   text: '呢一刻唔好走', roman: 'ni jat hak m hou zau' },
+  { at: 26.5, text: '聽日再見面', roman: 'ting jat zoi gin min' }
 ];
 // Length of Apple's preview clip, in seconds.
 window.BARIS_LENGTH = 30;
