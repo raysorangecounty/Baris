@@ -191,11 +191,7 @@
   <div class="wrap reveal">
     <h2>Pick your <span class="serif">show</span></h2>
     <p class="lead">Upcoming Kuala Lumpur concerts are built into the app. Tap one to download its tour set list before you go.</p>
-    <div class="grid">
-      <article class="card wide" data-night="2026-12-09"><h3>Malcolm Todd</h3><p>9 December · Zepp Kuala Lumpur</p></article>
-      <article class="card wide" data-night="2026-12-09"><h3>Khalid</h3><p>9 December · Idea Live Arena</p></article>
-      <article class="card wide" data-night="2026-12-09"><h3>Limp Bizkit</h3><p>9 December · National Hockey Stadium</p></article>
-      <article class="card wide" data-night="2026-12-13"><h3>BTS</h3><p>12 and 13 December · TM Stadium Nasional</p></article>
+    <div class="grid" id="showlist">
     </div>
   </div>
 </section>
@@ -253,8 +249,19 @@
 </footer>
 
 <script>
-  // Hide shows that are over.
-  document.querySelectorAll('[data-night]').forEach(el => { if (new Date(el.dataset.night + 'T23:59:59+08:00') < new Date()) el.remove(); });
+  // Upcoming shows, from the same list the app reads.
+  fetch('concerts.json').then(r => r.json()).then(list => {
+    const box = document.getElementById('showlist');
+    const day = d => new Date(d + 'T12:00:00+08:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    list.filter(c => new Date(c.last + 'T23:59:59+08:00') >= new Date()).sort((a, b) => a.first.localeCompare(b.first)).forEach(c => {
+      const card = document.createElement('article');
+      card.className = 'card wide';
+      const name = card.appendChild(document.createElement('h3'));
+      name.textContent = c.artist;
+      card.appendChild(document.createElement('p')).textContent = day(c.first) + (c.last !== c.first ? ' to ' + day(c.last) : '') + ' · ' + c.venue;
+      box.appendChild(card);
+    });
+  }).catch(() => {});
 
   const root = document.documentElement.style;
   addEventListener('pointermove', e => { root.setProperty('--mx', e.clientX + 'px'); root.setProperty('--my', e.clientY + 'px'); });
