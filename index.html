@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baris · Film the show, sing every line</title>
+<title>Baris · Sing every line</title>
 <meta name="description" content="Film the concert and sing every line. A free app that shows synced lyrics while you record.">
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,11 +39,13 @@
   nav .btn{padding:7px 16px;font-size:14px}
 
   header{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 20px 60px}
-  .bars{display:grid;gap:12px;width:min(210px,50vw);margin-bottom:44px}
-  .bars i{height:30px;border-radius:99px;background:#1a1815;border:1px solid var(--edge);animation:beat 2.4s ease-in-out infinite}
+  .bars{display:grid;gap:10px;width:min(180px,44vw);margin-bottom:30px}
+  .bars i{height:24px;border-radius:99px;background:#1a1815;border:1px solid var(--edge);animation:beat 2.4s ease-in-out infinite}
   .bars i:nth-child(2){animation-delay:.8s}.bars i:nth-child(3){animation-delay:1.6s}
   @keyframes beat{0%,33%,100%{background:#1a1815;box-shadow:none}12%{background:#8d744a;box-shadow:0 0 30px rgba(214,185,134,.55),inset 0 0 14px #f5e6c4}}
-  h1{font-size:clamp(58px,13vw,168px)}
+  h1{font-size:clamp(52px,11vw,140px)}
+  .wordmark{display:flex;align-items:center;gap:14px;font-weight:900;font-size:clamp(34px,6vw,56px);letter-spacing:-.04em;margin-bottom:22px}
+  .wordmark img{width:1.25em;height:1.25em;border-radius:.3em}
   h1 .serif{color:var(--gold);text-shadow:0 0 60px rgba(214,185,134,.6)}
   header .lead{margin:26px auto 38px}
   .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -114,7 +116,11 @@
     .show,.steps{grid-template-columns:1fr}
     .show.flip .phones{order:0}
     .card,.card.wide{grid-column:span 6}
-    nav a.link{display:none}
+    nav{gap:9px;width:max-content;padding:7px 7px 7px 8px}
+    nav a.link{font-size:12px}
+    nav .brand span{display:none}
+    nav .btn{padding:6px 11px;font-size:12px}
+    nav img{width:26px;height:26px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -126,17 +132,19 @@
 <div class="glow" aria-hidden="true"></div>
 
 <nav aria-label="Main">
-  <a class="brand" href="#top"><img src="assets/icon.png" alt="">Baris</a>
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="Baris home"><span>Baris</span></a>
   <a class="link" href="#record">Record</a>
   <a class="link" href="#features">Features</a>
+  <a class="link" href="#shows">Shows</a>
   <a class="link" href="#coffee">Support</a>
   <a class="btn main" href="#download">Download</a>
 </nav>
 
 <header id="top">
   <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
-  <h1>Film it.<br><span class="serif">Sing it.</span></h1>
-  <p class="lead">Record the concert and read the lyrics on the same screen. Offline, in time with the band, and free.</p>
+  <p class="wordmark"><img src="assets/icon.png" alt="">Baris</p>
+  <h1>Sing every<br><span class="serif">line.</span></h1>
+  <p class="lead">Baris keeps your concert's lyrics on your phone, in time with the band, even with no signal. Record the show with the words right there. Free.</p>
   <div class="row">
     <a class="btn main" href="#download">Download free</a>
     <a class="btn" href="#record">See what it does</a>
