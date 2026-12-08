@@ -116,11 +116,20 @@
     const now = items[index];
     now.style.setProperty('--p', Math.min(100, (state.at - lines[index].at) / (((lines[index + 1]?.at ?? LENGTH) - lines[index].at) * .85) * 100) + '%');
     const list = $(root, '.list');
-    $(root, '.list ol').style.transform = `translateY(${list.clientHeight * .3 - now.offsetTop}px)`;
+    // Follow the song, unless someone has just been scrolling the words.
+    const target = Math.round(now.offsetTop - list.clientHeight * .3);
+    if (list.target !== target && !(Date.now() - list.held < 3500)) {
+      list.target = target;
+      list.scrollTo({ top: target, behavior: calm ? 'auto' : 'smooth' });
+    }
     return index;
   }
 
   const tried = el => el && el.classList.add('done');
+  const scrollable = list => ['pointerdown', 'touchstart', 'touchmove', 'wheel'].forEach(type =>
+    list.addEventListener(type, () => list.held = Date.now(), { passive: true }));
+  // After a tap, snap back to following straight away.
+  const follow = list => { list.held = 0; list.target = null; };
 
   /* ---------- Camera ---------- */
   function crowd(y, r, shade, seed) {
@@ -237,7 +246,8 @@
     };
     phone.querySelectorAll('[data-do]').forEach(b => on(b, 'click', () =>
       b.dataset.do === 'play' ? p.toggle() : p.skip(b.dataset.do === 'next' ? 1 : -1)));
-    words.querySelectorAll('li button').forEach((b, i) => on(b, 'click', () => { p.jump(i); hint('line'); }));
+    scrollable($(words, '.list'));
+    words.querySelectorAll('li button').forEach((b, i) => on(b, 'click', () => { follow($(words, '.list')); p.jump(i); hint('line'); }));
 
     // Island: swipe down to grow, up to shrink or hide, tap to grow.
     let from = null;
@@ -383,7 +393,8 @@
       }
     });
     p.draw();
-    screen.querySelectorAll('.list li button').forEach((b, i) => on(b, 'click', () => { p.jump(i); tried($(phone, '.try')); }));
+    scrollable($(screen, '.list'));
+    screen.querySelectorAll('.list li button').forEach((b, i) => on(b, 'click', () => { follow($(screen, '.list')); p.jump(i); tried($(phone, '.try')); }));
     phone.querySelectorAll('[data-do]').forEach(b => on(b, 'click', () =>
       b.dataset.do === 'play' ? p.toggle() : p.skip(b.dataset.do === 'next' ? 1 : -1)));
     let sliding = false;
