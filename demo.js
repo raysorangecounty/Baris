@@ -1,4 +1,4 @@
-// Three working copies of the app's screens. Songs and words are made up, except setlist titles.
+// Three working copies of the app's screens. The Weekday is a parody act with made-up words; the queue lists real titles.
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icons = {
@@ -20,11 +20,25 @@
   };
   const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
   const lines = [
-    ['City lights are calling out your name'], ['We were dancing on the avenue'], ['Every window shining just the same'],
-    ['서울의 밤은 아직 길어', 'seoul-ui bam-eun ajig gil-eo'], ['Hold the moment while it lasts'],
-    ['Sing it louder one more time'], ['Nothing here is moving fast'], ['Stay with me until the line']
+    ['霓虹燈照住你個名', 'ngai hung dang ziu zyu nei go meng'], ['我哋喺街頭跳舞', 'ngo dei hai gaai tau tiu mou'],
+    ['成個城市都未瞓', 'seng go sing si dou mei fan'], ['今晚唔想返屋企', 'gam maan m soeng faan uk kei'],
+    ['維港嘅風吹過嚟', 'wai gong ge fung ceoi gwo lai'], ['再大聲唱多一次', 'zoi daai seng coeng do jat ci'],
+    ['時間可唔可以慢啲', 'si gaan ho m ho ji maan di'], ['陪我行到天光', 'pui ngo haang dou tin gwong']
   ];
-  const tracks = ['Opening Night', 'Avenue', 'Slow Motion', 'Encore'];
+  const tracks = ['Hong Kong', 'Night Drive', 'Neon Tears', 'Encore'];
+  // Album covers come straight from Apple's servers, the same ones the app shows.
+  const covers = {
+    'Blinding Lights': 'Music115/v4/61/e7/3f/61e73f94-018d-5f50-50ec-8521952bc72e/20UM1IM11629.rgb.jpg',
+    'Starboy': 'Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg',
+    'The Hills': 'Music124/v4/30/05/1e/30051e57-a63a-3acc-4b30-42568293f5f7/15UMGIM36514.rgb.jpg',
+    "Can't Feel My Face": 'Music124/v4/30/05/1e/30051e57-a63a-3acc-4b30-42568293f5f7/15UMGIM36514.rgb.jpg',
+    'Save Your Tears': 'Music124/v4/83/3a/f7/833af71b-2e0c-3303-24f5-8f5c546c073b/20UMGIM21167.rgb.jpg',
+    'Die For You': 'Music115/v4/e2/61/f8/e261f8c1-73db-9a7a-c89e-1068f19970e0/16UMGIM67863.rgb.jpg',
+    'I Feel It Coming': 'Music115/v4/e2/61/f8/e261f8c1-73db-9a7a-c89e-1068f19970e0/16UMGIM67863.rgb.jpg',
+    'After Hours': 'Music125/v4/6f/bc/e6/6fbce6c4-c38c-72d8-4fd0-66cfff32f679/20UMGIM12176.rgb.jpg',
+    'Call Out My Name': 'Music125/v4/db/22/4e/db224ee0-b058-5d06-9a8c-fa10662bd58e/18UMGIM17205.rgb.jpg',
+    'Earned It': 'Music122/v4/fd/7a/13/fd7a1394-5ce1-6da6-93ad-977533762a1f/15UMGIM00463.rgb.jpg'
+  };
   const LINE = 3.2, LENGTH = lines.length * LINE;
   const $ = (root, q) => root.querySelector(q);
   const on = (el, type, fn) => el.addEventListener(type, fn);
@@ -56,7 +70,7 @@
   }
 
   const lyricList = roman => `<div class="list"><ol>${lines.map(([t, r]) =>
-    `<li><button type="button">${t}${roman && r ? `<small>${r}</small>` : ''}</button></li>`).join('')}</ol></div>`;
+    `<li><button type="button" lang="zh-HK">${t}${roman && r ? `<small>${r}</small>` : ''}</button></li>`).join('')}</ol></div>`;
 
   function paintLines(root, state) {
     const index = Math.floor(state.at / LINE);
@@ -97,12 +111,17 @@
     ${[30, 90, 150, 210, 270].map((x, i) => `<path class="beam" style="animation-delay:-${i * 1.3}s" d="M${x - 3} 150h6l40 250h-86z" fill="url(#ray)" opacity=".55"/>
       <circle cx="${x}" cy="150" r="7" fill="#fff3d6"/>`).join('')}
     <rect x="6" y="196" width="30" height="132" rx="4" fill="#050304"/><rect x="264" y="196" width="30" height="132" rx="4" fill="#050304"/>
-    <g class="singer" fill="#0b0608">
-      <circle cx="150" cy="240" r="15"/>
-      <path d="M136 258q14-8 28 0l5 52h-9l-3 62h-9l-2-48-2 48h-9l-3-62h-9z"/>
-      <path d="M163 262l17-14-9-13" fill="none" stroke="#0b0608" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="168" cy="233" r="6"/>
-      <path d="M137 262l-24 20-12-16" fill="none" stroke="#0b0608" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="150" y="190" text-anchor="middle" fill="#ff5a5a" font-size="19" font-weight="900" letter-spacing="4">THE WEEKDAY</text>
+    <g class="singer">
+      <path d="M141 306l-2 66h9l2-48 2 48h9l-2-66z" fill="#0b0608"/>
+      <path d="M135 258q15-8 30 0l5 54h-40z" fill="#c81f2d"/>
+      <path d="M144 255l6 22 6-22z" fill="#f3ece0"/><path d="M148 258h4l2 22-4 5-4-5z" fill="#0b0608"/>
+      <path d="M163 262l17-14-9-13M137 262l-24 20-12-16" fill="none" stroke="#c81f2d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="101" cy="265" r="5" fill="#8a5638"/><circle cx="170" cy="234" r="5" fill="#8a5638"/><circle cx="167" cy="228" r="5" fill="#0b0608"/>
+      <circle cx="150" cy="240" r="14" fill="#8a5638"/>
+      <path d="M135 238q-1-18 15-18t15 18q-6-9-15-8t-15 8z" fill="#0b0608"/>
+      <path d="M138 237h11v6h-9zM151 237h11l-2 6h-9zM148 238h4" fill="#0b0608" stroke="#0b0608" stroke-width="1.5"/>
+      <path d="M145 249q5 3 10 0" stroke="#0b0608" stroke-width="2.5" fill="none"/>
     </g>
     <g fill="#12090d"><circle cx="72" cy="312" r="9"/><path d="M62 323h20l3 49H59z"/><path d="M60 345l34-14" stroke="#12090d" stroke-width="7"/>
       <circle cx="230" cy="316" r="9"/><path d="M218 328h24v44h-24z"/><ellipse cx="230" cy="368" rx="26" ry="11"/></g>
@@ -115,7 +134,7 @@
       <div class="isle" data-stage="1" role="group" aria-label="Lyric island. Tap or swipe.">
         <div class="one"><span class="disc"></span><em></em><span class="on-gold">▮▯▮</span></div>
         <div class="big">
-          <div class="head"><span class="disc"></span><div><b class="t"></b><small>Luna Park</small></div>
+          <div class="head"><span class="disc"></span><div><b class="t"></b><small>The Weekday</small></div>
             <button type="button" data-do="back" aria-label="Previous">${ico('back')}</button>
             <button type="button" data-do="play" aria-label="Play or pause" class="pp"></button>
             <button type="button" data-do="next" aria-label="Next">${ico('next')}</button></div>
@@ -135,10 +154,10 @@
       <div class="words">
         <div class="tools"><button type="button" class="move" aria-label="Drag to move the lyrics">${ico('move')}</button>
           <button type="button" data-size="-2" aria-label="Smaller lyrics">A−</button><button type="button" data-size="2" aria-label="Larger lyrics">A+</button></div>
-        ${lyricList(false)}
+        ${lyricList(true)}
       </div>
-      <div class="lenses"><button type="button" data-z="1">.5</button><button type="button" data-z="1.35" class="on">1×</button><button type="button" data-z="2">2×</button></div>
-      <div class="nowbar"><span class="cover">♪</span><span class="name"><span class="t"></span><small>Luna Park</small></span>
+      <div class="lenses"><button type="button" data-z="1">.5</button><button type="button" data-z="1.35" class="on">1×</button><button type="button" data-z="2.1">2×</button></div>
+      <div class="nowbar"><span class="cover">♪</span><span class="name"><span class="t"></span><small>The Weekday</small></span>
         <button type="button" data-do="back" aria-label="Previous song">${ico('back')}</button>
         <button type="button" data-do="play" aria-label="Play or pause" class="pp"></button>
         <button type="button" data-do="next" aria-label="Next song">${ico('next')}</button></div>
@@ -154,7 +173,7 @@
     const screen = $(phone, '.screen'), art = $(phone, '.scene'), isle = $(phone, '.isle'), words = $(phone, '.words');
     const hint = name => tried($(phone, `[data-for="${name}"]`));
     let zoom = 1.35, mirrored = 1, started = 0, shownPlaying;
-    const frame = () => art.style.transform = `scale(${zoom / 1.35 * 1.08 * mirrored},${zoom / 1.35 * 1.08})`;
+    const frame = () => art.style.transform = `scale(${zoom * mirrored},${zoom})`;
     frame();
 
     const p = player(phone, state => {
@@ -290,7 +309,7 @@
   function lyrics(phone) {
     phone.innerHTML = `<div class="screen stage-bg">
       <div class="bar-top"><button type="button" class="round ring on-gold" aria-label="Close">${ico('down')}</button><span class="cover">♪</span>
-        <span class="name"><span class="t"></span><small>Luna Park</small></span>
+        <span class="name"><span class="t"></span><small>The Weekday</small></span>
         <button type="button" class="love" aria-label="Favorite" aria-pressed="false">${ico('heart')}</button>
         <button type="button" class="round ring roman on-gold" aria-label="Romanization" aria-pressed="true">A</button></div>
       ${lyricList(true)}
@@ -370,7 +389,7 @@
       <div class="songs"></div></div>
       <span class="try" style="top:132px;right:6px">Drag ≡ to reorder</span><span class="notch"></span></div>`;
     const box = $(phone, '.songs');
-    const row = (title, extra) => `<div class="row-s" data-t="${title.replace(/"/g, '&quot;')}"><span class="cover">♪</span>
+    const row = (title, extra) => `<div class="row-s" data-t="${title.replace(/"/g, '&quot;')}"><img class="cover" alt="" loading="lazy" src="https://is1-ssl.mzstatic.com/image/thumb/${covers[title]}/100x100bb.jpg">
       <button type="button" class="name">${title}<small>The Weeknd</small></button>${extra}</div>`;
     const draw = () => {
       box.innerHTML = `<h5>Playing in this order</h5><div class="mine">${list.map((t, i) => row(t,

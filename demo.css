@@ -13,7 +13,7 @@ header{position:relative}
 .finder .res{right:40px}
 @keyframes blink{50%{opacity:.15}}
 .brandmark{font:700 clamp(62px,17vw,200px)/1.1 Unbounded,Inter,sans-serif;letter-spacing:-.05em;color:var(--ink);display:flex}
-.brandmark span{animation:focus 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * .09s + .25s)}
+.brandmark span{background:linear-gradient(var(--ink) 50%,var(--gold) 50%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:focus 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * .09s + .25s)}
 @keyframes focus{from{opacity:0;filter:blur(18px);transform:scale(1.35)}}
 .tag{font-size:clamp(22px,5vw,44px);font-weight:700;letter-spacing:-.02em;margin-top:6px;display:flex;gap:.35em;flex-wrap:wrap;justify-content:center}
 .tag span:first-child{animation:focus .8s .8s both}
@@ -36,7 +36,7 @@ header{position:relative}
 @keyframes nudge{50%{transform:translateY(-5px)}}
 
 /* Camera */
-.scene{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.scene{transform-origin:50% 40%;position:absolute;inset:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .beam{transform-box:fill-box;transform-origin:50% 0;animation:swing 5s ease-in-out infinite alternate}
 @keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .singer{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.4s ease-in-out infinite alternate}
@@ -145,3 +145,5 @@ header{position:relative}
 @media (prefers-reduced-motion:reduce){.try{animation:none}}
 
 .words li.on{filter:drop-shadow(0 1px 4px #000)}
+
+.phone.live img.cover{width:36px;height:36px;object-fit:cover}
