@@ -19,12 +19,7 @@
     heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>'
   };
   const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
-  const lines = [
-    ['霓虹燈照住你個名', 'ngai hung dang ziu zyu nei go meng'], ['我哋喺街頭跳舞', 'ngo dei hai gaai tau tiu mou'],
-    ['成個城市都未瞓', 'seng go sing si dou mei fan'], ['今晚唔想返屋企', 'gam maan m soeng faan uk kei'],
-    ['維港嘅風吹過嚟', 'wai gong ge fung ceoi gwo lai'], ['再大聲唱多一次', 'zoi daai seng coeng do jat ci'],
-    ['時間可唔可以慢啲', 'si gaan ho m ho ji maan di'], ['陪我行到天光', 'pui ngo haang dou tin gwong']
-  ];
+  const lines = window.BARIS_LYRICS; // timed lines live in lyrics.js
   const tracks = ['Hong Kong', 'Night Drive', 'Neon Tears', 'Encore'];
   // Album covers come straight from Apple's servers, the same ones the app shows.
   const covers = {
@@ -39,7 +34,8 @@
     'Call Out My Name': 'Music125/v4/db/22/4e/db224ee0-b058-5d06-9a8c-fa10662bd58e/18UMGIM17205.rgb.jpg',
     'Earned It': 'Music122/v4/fd/7a/13/fd7a1394-5ce1-6da6-93ad-977533762a1f/15UMGIM00463.rgb.jpg'
   };
-  const LINE = 3.2, LENGTH = lines.length * LINE;
+  const LENGTH = window.BARIS_LENGTH;
+  const lineAt = s => Math.max(0, lines.findLastIndex(l => l.at <= s));
   const $ = (root, q) => root.querySelector(q);
   const on = (el, type, fn) => el.addEventListener(type, fn);
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -58,7 +54,8 @@
       const dt = last ? Math.min((now - last) / 1000, .1) : 0;
       last = now;
       if (state.playing && state.seen) {
-        state.at = (state.at + dt) % LENGTH;
+        // While the preview sounds, follow the audio's own clock so the words cannot drift.
+        state.at = !state.song && tune.owner === phone && !tune.paused ? tune.currentTime : (state.at + dt) % LENGTH;
         draw(state);
       }
       requestAnimationFrame(tick);
@@ -68,13 +65,21 @@
       if (!e.isIntersecting && tune.owner === phone) tune.pause();
     }).observe(phone);
     ['play', 'pause'].forEach(type => tune.addEventListener(type, () => draw(state)));
+    // Also follow the audio when the browser slows down animation frames.
+    tune.addEventListener('timeupdate', () => {
+      if (tune.owner !== phone || tune.paused || state.song) return;
+      state.at = tune.currentTime;
+      draw(state);
+    });
     requestAnimationFrame(tick);
     return {
       state,
       toggle() {
         if (state.song) state.playing = !state.playing;
-        else if (tune.paused) {
+        else if (tune.paused || tune.owner !== phone) {
+          if (tune.owner !== phone || tune.ended) state.at = 0;
           tune.owner = phone;
+          tune.currentTime = state.at;
           state.playing = true;
           tune.play().catch(() => {});
         } else {
@@ -83,22 +88,26 @@
         }
         draw(state);
       },
-      jump(i) { state.at = i * LINE + .01; state.playing = true; draw(state); },
-      seek(s) { state.at = Math.max(0, Math.min(LENGTH - .01, s)); draw(state); },
+      jump(i) { this.seek(lines[i].at + .01); state.playing = true; draw(state); },
+      seek(s) {
+        state.at = Math.max(0, Math.min(LENGTH - .01, s));
+        if (tune.owner === phone) tune.currentTime = state.at;
+        draw(state);
+      },
       skip(d) { tune.pause(); state.song = (state.song + d + tracks.length) % tracks.length; state.at = 0; draw(state); },
       draw() { draw(state); }
     };
   }
 
-  const lyricList = roman => `<div class="list"><ol>${lines.map(([t, r]) =>
-    `<li><button type="button" lang="zh-HK">${t}${roman && r ? `<small>${r}</small>` : ''}</button></li>`).join('')}</ol></div>`;
+  const lyricList = roman => `<div class="list"><ol>${lines.map(({ text: t, roman: r }) =>
+    `<li><button type="button" ${r ? 'lang="zh-HK"' : ''}>${t}${roman && r ? `<small>${r}</small>` : ''}</button></li>`).join('')}</ol></div>`;
 
   function paintLines(root, state) {
-    const index = Math.floor(state.at / LINE);
+    const index = lineAt(state.at);
     const items = root.querySelectorAll('.list li');
     items.forEach((li, i) => li.classList.toggle('on', i === index));
     const now = items[index];
-    now.style.setProperty('--p', Math.min(100, (state.at % LINE) / (LINE * .85) * 100) + '%');
+    now.style.setProperty('--p', Math.min(100, (state.at - lines[index].at) / (((lines[index + 1]?.at ?? LENGTH) - lines[index].at) * .85) * 100) + '%');
     const list = $(root, '.list');
     $(root, '.list ol').style.transform = `translateY(${list.clientHeight * .3 - now.offsetTop}px)`;
     return index;
@@ -200,8 +209,8 @@
     const p = player(phone, state => {
       const index = paintLines(words, state);
       screen.classList.toggle('playing', state.playing);
-      $(isle, 'em').textContent = $(isle, '.big p').textContent = lines[index][0];
-      $(isle, 'q').textContent = lines[(index + 1) % lines.length][0];
+      $(isle, 'em').textContent = $(isle, '.big p').textContent = lines[index].text;
+      $(isle, 'q').textContent = lines[(index + 1) % lines.length].text;
       $(isle, '.meter i').style.width = state.at / LENGTH * 100 + '%';
       phone.querySelectorAll('.t').forEach(el => el.textContent = tracks[state.song]);
       if (shownPlaying !== sounding(state)) {
@@ -378,8 +387,8 @@
     on(bar, 'pointerup', () => sliding = false);
     on(bar, 'pointercancel', () => sliding = false);
     on(bar, 'keydown', e => {
-      if (e.key === 'ArrowRight') p.seek(p.state.at + LINE);
-      if (e.key === 'ArrowLeft') p.seek(p.state.at - LINE);
+      if (e.key === 'ArrowRight') p.seek(p.state.at + 4);
+      if (e.key === 'ArrowLeft') p.seek(p.state.at - 4);
     });
     on($(phone, '.love'), 'click', e => {
       const liked = e.currentTarget.classList.toggle('on-gold');
