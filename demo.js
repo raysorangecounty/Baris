@@ -20,7 +20,7 @@
   };
   const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
   const lines = window.BARIS_LYRICS; // timed lines live in lyrics.js
-  const tracks = ['Hong Kong', 'Night Drive', 'Neon Tears', 'Encore'];
+  const tracks = ['Kuala Lumpur', 'Night Drive', 'Neon Tears', 'Encore'];
   // Album covers come straight from Apple's servers, the same ones the app shows.
   const covers = {
     'Blinding Lights': 'Music115/v4/61/e7/3f/61e73f94-018d-5f50-50ec-8521952bc72e/20UM1IM11629.rgb.jpg',
@@ -45,6 +45,13 @@
   tune.preload = 'none';
   tune.src = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/25/bc/8f/25bc8fa6-d5ce-1bb3-b0dc-6d756c8e0167/mzaf_11986309454262643541.plus.aac.p.m4a';
   const sounding = state => state.song ? state.playing : !tune.paused;
+
+  // The first track wears the single's cover, straight from Apple's servers.
+  const single = 'url(https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0b/b2/81/0bb281a4-14af-a403-4af4-c39aa3f0d872/ticket.kusbehtm.jpg/300x300bb.jpg) center/cover';
+  const wear = (root, song) => root.querySelectorAll('span.cover, .disc').forEach(el => {
+    el.style.background = song ? '' : single;
+    if (el.matches('.cover')) el.textContent = song ? '♪' : '';
+  });
 
   // One lyric clock per phone. It only runs while the phone is on screen.
   function player(phone, draw) {
@@ -213,6 +220,7 @@
       $(isle, 'q').textContent = lines[(index + 1) % lines.length].text;
       $(isle, '.meter i').style.width = state.at / LENGTH * 100 + '%';
       phone.querySelectorAll('.t').forEach(el => el.textContent = tracks[state.song]);
+      wear(phone, state.song);
       if (shownPlaying !== sounding(state)) {
         shownPlaying = sounding(state);
         phone.querySelectorAll('.pp').forEach(b => b.innerHTML = ico(shownPlaying ? 'pause' : 'play'));
@@ -367,6 +375,7 @@
       $(phone, '.at').textContent = clock(state.at);
       $(phone, '.left').textContent = '-' + clock(LENGTH - state.at);
       $(phone, '.t').textContent = tracks[state.song];
+      wear(phone, state.song);
       $(phone, '.upnext').textContent = `Up next: ${tracks[(state.song + 1) % tracks.length]}  ⌃`;
       if (shownPlaying !== sounding(state)) {
         shownPlaying = sounding(state);
