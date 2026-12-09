@@ -107,7 +107,7 @@
   }
 
   const lyricList = roman => `<div class="list"><ol>${lines.map(({ text: t, roman: r }) =>
-    `<li><button type="button" ${r ? 'lang="zh-HK"' : ''}>${t}${roman && r ? `<small>${r}</small>` : ''}</button></li>`).join('')}</ol></div>`;
+    `<li><button type="button" ${r ? 'lang="zh-HK"' : ''}><span>${t}</span>${roman && r ? `<small>${r}</small>` : ''}</button></li>`).join('')}</ol></div>`;
 
   function paintLines(root, state) {
     const index = lineAt(state.at);
